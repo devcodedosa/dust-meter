@@ -6,6 +6,7 @@ idf_component_register(
         "../sht30/sht30.c"
         "../oled/oled.c"
         "../gpio/gpio_test.c"
+        "../display/display.c"
                     
     INCLUDE_DIRS 
         "."
@@ -13,6 +14,7 @@ idf_component_register(
         "../sht30/"
         "../oled/"
         "../gpio/"
+        "../display/"
 
     REQUIRES
         esp_driver_i2c

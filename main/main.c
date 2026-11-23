@@ -11,6 +11,7 @@
 #include "oled.h"
 #include "gpio_test.h"
 #include "lib.h"
+#include "display.h"
 
 static const char *TAG = "BOARD_TEST";
 
@@ -105,9 +106,73 @@ static void test_i2c(void)
 static void test_oled(void)
 {
     ESP_LOGI(TAG, "OLED TEST");
-         
+#ifdef TEST_CODE         
     /* OLED 테스트 패턴 출력 */
     ESP_ERROR_CHECK(oled_test_pattern());
+#elif OLED_TEST
+    oled_clear();
+
+    oled_draw_string(0, 0, "ESP32-S3 TEST");
+    oled_draw_string(0, 16, "OLED DISPLAY");
+
+    oled_draw_string(0, 32, "TEMP: 25 C");
+    oled_draw_string(0, 48, "HUMI: 60 %");
+
+    oled_display();
+
+    while (1) {
+        //vTaskDelay(pdMS_TO_TICKS(1000));
+
+         /* 2초 동안 대기하면서 Enter 입력 확인 */
+        if (wait_for_enter(2000)) {
+            ESP_LOGI(TAG, "Leaving OLED test");
+            break;
+        }
+    }
+#else
+    display_init();
+
+    display_data_t data = {
+        .temperature = 25.4f,
+        .humidity = 48.0f,
+        .pm25 = 18,
+        .sensor_ok = true
+    };
+
+      while (1) {
+
+        display_update(&data);
+
+        vTaskDelay(pdMS_TO_TICKS(3000));
+
+        data.pm25 = 42;
+        data.temperature = 26.1f;
+        data.humidity = 52.0f;
+
+        display_update(&data);
+
+        vTaskDelay(pdMS_TO_TICKS(3000));
+
+        data.pm25 = 85;
+        data.temperature = 27.2f;
+        data.humidity = 58.0f;
+
+        display_update(&data);
+
+        vTaskDelay(pdMS_TO_TICKS(3000));
+
+        data.pm25 = 12;
+        data.temperature = 24.8f;
+        data.humidity = 45.0f;
+
+        /* 2초 동안 대기하면서 Enter 입력 확인 */
+        if (wait_for_enter(2000)) {
+            ESP_LOGI(TAG, "Leaving OLED test");
+            break;
+        }
+    }
+
+#endif
 
 }
 
