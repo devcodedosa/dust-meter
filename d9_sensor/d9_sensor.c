@@ -79,6 +79,22 @@ esp_err_t d9_sensor_init(void)
     return ESP_OK;
 }
 
+int d9_sensor_read(uint8_t *data,
+                   size_t max_len,
+                   uint32_t timeout_ms)
+{
+    if (data == NULL || max_len == 0) {
+        return -1;
+    }
+
+    return uart_read_bytes(
+        D9_UART_PORT,
+        data,
+        max_len,
+        pdMS_TO_TICKS(timeout_ms)
+    );
+}
+
 
 /* Read one valid sensor frame */
 esp_err_t d9_sensor_read_frame(

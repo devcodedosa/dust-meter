@@ -22,6 +22,7 @@ static const char *TAG = "BOARD_TEST";
 #define I2C_SDA_GPIO   8
 #define I2C_SCL_GPIO   9
 
+
 /* Test function declarations */
 static void test_i2c(void);
 static void test_oled(void);
