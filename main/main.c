@@ -294,7 +294,14 @@ static void test_d9(void)
                      esp_err_to_name(ret));
         }
 
-        vTaskDelay(pdMS_TO_TICKS(100));
+        //vTaskDelay(pdMS_TO_TICKS(100));
+
+         /* 1초 동안 대기하면서 Enter 입력 확인 */
+        if (wait_for_enter(1000)) {
+            ESP_LOGI(TAG, "Leaving D9 Sensor test");
+            break;
+        }
+    
     
 #endif
     }
