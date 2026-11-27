@@ -7,6 +7,7 @@ idf_component_register(
         "../oled/oled.c"
         "../gpio/gpio_test.c"
         "../display/display.c"
+        "../d9_sensor/d9_sensor.c"
                     
     INCLUDE_DIRS 
         "."
@@ -15,10 +16,12 @@ idf_component_register(
         "../oled/"
         "../gpio/"
         "../display/"
+        "../d9_sensor/"
 
     REQUIRES
         esp_driver_i2c
         esp_driver_gpio
         esp_driver_ledc
+        esp_driver_uart
         
 )

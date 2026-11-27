@@ -13,6 +13,10 @@
 #include "lib.h"
 #include "display.h"
 
+#include "d9_sensor.h"
+
+#define D9_READ_BUFFER_SIZE  64
+
 static const char *TAG = "BOARD_TEST";
 
 #define I2C_SDA_GPIO   8
@@ -139,7 +143,7 @@ static void test_oled(void)
         .sensor_ok = true
     };
 
-      while (1) {
+    while (1) {
 
         display_update(&data);
 
@@ -216,7 +220,84 @@ static void test_sht30(void)
 static void test_d9(void)
 {
     ESP_LOGI(TAG, "D9 SENSOR TEST");
-    printf("D9 sensor test is not implemented yet.\n");
+    //printf("D9 sensor test is not implemented yet.\n");
+    ESP_LOGI(TAG, "Waiting for sensor data...");
+
+    uint8_t rx_buffer[D9_READ_BUFFER_SIZE];
+
+    ESP_LOGI(TAG, "D9 sensor test start");
+
+    d9_sensor_data_t sensor_data;
+
+    while (1)
+    {
+
+#ifdef D9_SENSOR_TEST
+        int rx_len = d9_sensor_read(
+            rx_buffer,
+            sizeof(rx_buffer),
+            1000
+        );
+
+        if (rx_len > 0)
+        {
+            ESP_LOGI(TAG, "Received %d bytes", rx_len);
+
+            /* Print received data in HEX */
+            ESP_LOG_BUFFER_HEX(
+                TAG,
+                rx_buffer,
+                rx_len
+            );
+        }
+        else if (rx_len == 0)
+        {
+            ESP_LOGW(TAG, "No UART data received");
+        }
+        else
+        {
+            ESP_LOGE(TAG, "UART read error");
+        }
+
+        vTaskDelay(pdMS_TO_TICKS(100));
+#else
+        esp_err_t ret = d9_sensor_read_frame(
+            &sensor_data,
+            2000
+        );
+
+        if (ret == ESP_OK)
+        {
+            ESP_LOGI(TAG,
+                     "PM1.0  : %u ug/m3",
+                     sensor_data.pm1_0_atm);
+
+            ESP_LOGI(TAG,
+                     "PM2.5  : %u ug/m3",
+                     sensor_data.pm2_5_atm);
+
+            ESP_LOGI(TAG,
+                     "PM10   : %u ug/m3",
+                     sensor_data.pm10_atm);
+
+            ESP_LOGI(TAG,
+                     "--------------------------------");
+        }
+        else if (ret == ESP_ERR_TIMEOUT)
+        {
+            ESP_LOGW(TAG, "Sensor read timeout");
+        }
+        else
+        {
+            ESP_LOGW(TAG,
+                     "Sensor frame error: %s",
+                     esp_err_to_name(ret));
+        }
+
+        vTaskDelay(pdMS_TO_TICKS(100));
+    
+#endif
+    }
 }
 
 /* Menu handler */
@@ -281,6 +362,9 @@ void app_main(void)
 
     /* GPIO test init */
     ESP_ERROR_CHECK(gpio_test_init());
+
+     /* Initialize D9 sensor */
+    ESP_ERROR_CHECK(d9_sensor_init());
     
 
     while (1)
@@ -293,7 +377,7 @@ void app_main(void)
         /* Ignore Enter */
         if (ch == '\r' || ch == '\n')
         {
-            break;
+            continue;
         }
 
         printf("%c\n", ch);
